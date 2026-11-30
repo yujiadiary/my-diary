@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f1e6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>灯下</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f5f1e6'/%3E%3Cpath d='M16 6c3.6 0 6.5 2.9 6.5 6.5 0 2.5-1.4 4.7-3.5 5.8-1 .6-1.4 1.2-1.4 2.3v.4h-3.2v-.4c0-1.1-.4-1.7-1.4-2.3a6.5 6.5 0 0 1-3.5-5.8C9.5 8.9 12.4 6 16 6z' fill='%23c9a45c'/%3E%3Crect x='13' y='22' width='6' height='1.8' rx='.9' fill='%238a6a2f'/%3E%3Crect x='14.2' y='25' width='3.6' height='1.8' rx='.9' fill='%238a6a2f'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/base.css?v=13">
+  <link rel="stylesheet" href="css/app.css?v=13">
+  <link rel="stylesheet" href="css/home.css?v=13">
+  <link rel="stylesheet" href="css/shelf.css?v=13">
+  <link rel="stylesheet" href="css/reader.css?v=13">
+  <link rel="stylesheet" href="css/journal.css?v=13">
+  <link rel="stylesheet" href="css/profile.css?v=13">
+</head>
+<body>
+
+  <!-- 启动画面 -->
+  <div class="splash" id="splash">
+    <div class="splash-book">
+      <div class="splash-half left"></div>
+      <div class="splash-half right"></div>
+      <div class="splash-title"><b>灯下</b><span>一起看书的地方</span></div>
+    </div>
+  </div>
+
+  <!-- App 壳：四个 tab + 底部导航 -->
+  <div class="app-shell" id="app-shell">
+
+    <!-- tab 1 · 首页 -->
+    <section class="tab-view" id="view-home">
+      <div class="scene-bg" id="home-bg"></div>
+      <div class="tab-scroll">
+        <div class="home-glow"></div>
+        <header class="home-head">
+          <h1 class="greeting" id="home-greeting">晚上好，加加</h1>
+          <span class="home-rule"></span>
+          <p class="home-sub" id="home-sub"></p>
+          <p class="home-moment" id="home-moment"></p>
+        </header>
+
+        <section class="card continue-card" id="home-continue"></section>
+
+        <section class="today-row" id="home-today">
+          <div class="today-cell"><b id="home-pages">0</b><span>今天读了 · 页</span></div>
+          <div class="today-cell"><b id="home-notes">0</b><span>今天批注 · 笔</span></div>
+          <div class="today-cell"><b id="home-quotes">0</b><span>今天金句 · 句</span></div>
+        </section>
+
+        <section class="card quote-card" id="home-quote-card"></section>
+
+        <p class="home-foot">灯下 · 一起看书的地方</p>
+      </div>
+    </section>
+
+    <!-- tab 2 · 书房 -->
+    <section class="tab-view" id="view-shelf">
+      <header class="shelf-head">
+        <div class="shelf-titles">
+          <h1>书房</h1>
+          <p id="shelf-sub">共 0 本 · 在读 0 本</p>
+        </div>
+        <div class="shelf-actions">
+          <button class="icon-btn" id="btn-settings" aria-label="设置">设置</button>
+          <button class="icon-btn icon-btn-accent" id="btn-add-book" aria-label="导入">＋</button>
+        </div>
+      </header>
+      <div class="shelf-tools" id="shelf-tools">
+        <label class="shelf-search-wrap" aria-label="搜索书架">
+          <span>⌕</span>
+          <input id="shelf-search" type="search" placeholder="搜书名或作者" autocomplete="off">
+          <button type="button" id="shelf-search-clear" aria-label="清除搜索" hidden>×</button>
+        </label>
+        <div class="shelf-filters">
+          <select id="shelf-filter" aria-label="阅读状态">
+            <option value="all">全部</option>
+            <option value="reading">在读</option>
+            <option value="unread">未读</option>
+            <option value="finished">已读完</option>
+          </select>
+          <select id="shelf-sort" aria-label="排序方式">
+            <option value="recent">最近阅读</option>
+            <option value="added">最近加入</option>
+            <option value="title">书名 A–Z</option>
+            <option value="progress">阅读进度</option>
+          </select>
+        </div>
+      </div>
+      <div class="shelf-grid" id="shelf-grid"></div>
+      <div class="shelf-no-results" id="shelf-no-results" hidden>没有找到符合条件的书。试试换个关键词或筛选条件。</div>
+      <div class="shelf-empty" id="shelf-empty">
+        <div class="glyph">灯</div>
+        <h2>书架还是空的</h2>
+        <p>去导入第一本。粘一段文字、传一个 TXT / EPUB，或者拍张书页照片。</p>
+        <button class="btn primary" id="btn-first-import">去导入第一本</button>
+      </div>
+    </section>
+
+    <!-- tab 3 · 手帐 -->
+    <section class="tab-view" id="view-journal">
+      <header class="journal-head">
+        <select class="book-select" id="journal-book" aria-label="选择书"></select>
+        <button class="btn small" id="btn-journal-export">导出 PNG</button>
+      </header>
+      <div class="tab-scroll journal-scroll">
+        <div class="journal-actions" id="journal-actions">
+          <button class="journal-action" id="btn-journal-undo" type="button" disabled>↶ 撤销</button>
+          <button class="journal-action" id="btn-journal-layers" type="button" aria-expanded="false">☷ 图层管理</button>
+        </div>
+        <div class="journal-paper paper-lines" id="journal-paper">
+          <div class="journal-inner" id="journal-inner"></div>
+          <div class="sticker-layer" id="sticker-layer"></div>
+        </div>
+        <div class="paper-switch" id="paper-switch"></div>
+        <div class="sticker-tray" id="sticker-tray"></div>
+        <div class="sticker-controls" id="sticker-controls" hidden>
+          <span class="grow">贴纸已选中，可以拖动</span>
+          <button data-sticker="scale-down" aria-label="缩小">−</button>
+          <button data-sticker="scale-up" aria-label="放大">＋</button>
+          <button data-sticker="rotate" aria-label="旋转">⟳</button>
+          <button data-sticker="remove" aria-label="删除">🗑</button>
+        </div>
+        <div class="journal-layers" id="journal-layers" hidden></div>
+        <p class="journal-hint">点贴纸加到纸上，拖动位置；可撤销操作，也可在图层管理中调整贴纸前后顺序。</p>
+      </div>
+      <div class="journal-empty" id="journal-empty" hidden>
+        <p>还没有书可以写手帐。先去书房导入一本。</p>
+      </div>
+    </section>
+
+    <!-- tab 4 · 我的 -->
+    <section class="tab-view" id="view-profile">
+      <div class="tab-scroll profile-scroll">
+        <header class="card profile-id">
+          <button class="avatar" id="btn-avatar" aria-label="换头像">
+            <img id="avatar-img" alt="" hidden>
+            <span id="avatar-initial">加</span>
+          </button>
+          <div class="profile-id-main">
+            <h1 id="profile-name">加加</h1>
+            <p id="profile-join">加入于 —</p>
+          </div>
+          <button class="icon-btn" id="btn-edit-name">改名</button>
+          <input type="file" id="file-avatar" accept="image/*" hidden>
+        </header>
+
+        <section class="stat-grid card">
+          <div><b id="stat-books">0</b><span>藏书</span></div>
+          <div><b id="stat-notes">0</b><span>批注</span></div>
+          <div><b id="stat-memories">0</b><span>金句</span></div>
+          <div><b id="stat-streak">0</b><span>连续阅读 · 天</span></div>
+        </section>
+
+        <section class="card profile-group">
+          <button id="btn-memories">
+            <span>我的记忆</span>
+            <small>批注 · 金句 · 检索</small>
+            <i>›</i>
+          </button>
+          <button id="btn-profile-settings">
+            <span>设置</span>
+            <small>AI · 外观 · 音乐 · 数据</small>
+            <i>›</i>
+          </button>
+        </section>
+
+        <p class="profile-foot">灯下 v2 · 数据只存在这台设备</p>
+      </div>
+    </section>
+
+    <!-- 底部导航 -->
+    <nav class="tabbar" id="tabbar">
+      <button class="nav-btn on" data-tab="home" aria-label="首页">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 3.4l8.5 7.4M5.6 9.6V20h12.8V9.6"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="nav-btn" data-tab="shelf" aria-label="书房">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h4.2V20H5zM10.9 4.5h4.2V20h-4.2zM17.6 5.2l3 14.2"/></svg>
+        <span>书房</span>
+      </button>
+      <button class="nav-btn" data-tab="journal" aria-label="手帐">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-15a1 1 0 0 1 1-1zM8.8 8.4h6.4M8.8 12h6.4M8.8 15.6h4"/></svg>
+        <span>手帐</span>
+      </button>
+      <button class="nav-btn" data-tab="profile" aria-label="我的">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.8 20.4c0-3.6 3.2-5.8 7.2-5.8s7.2 2.2 7.2 5.8"/></svg>
+        <span>我的</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 阅读页（全屏层） -->
+  <section class="layer layer-reader" id="view-reader">
+    <div class="reader-bg" id="reader-bg" aria-hidden="true"></div>
+    <header class="reader-top" id="reader-top">
+      <button class="icon-btn back" id="btn-reader-back" aria-label="返回">‹</button>
+      <div class="reader-title">
+        <b id="reader-book-title"></b>
+        <small id="reader-chapter"></small>
+      </div>
+      <button class="icon-btn" id="btn-toc">目录</button>
+      <button class="icon-btn" id="btn-reader-settings">Aa</button>
+    </header>
+
+    <div class="reader-stage" id="reader-stage">
+      <article class="page-paper" id="page-paper">
+        <div class="page-inner" id="page-text"></div>
+        <div class="page-number" id="page-number"></div>
+      </article>
+    </div>
+
+    <div class="fab-col">
+      <button class="note-fab" id="btn-notes">批注 <em id="note-count">0</em></button>
+      <button class="music-fab" id="btn-music" aria-label="背景音乐">♪</button>
+    </div>
+
+    <footer class="reader-foot" id="reader-foot">
+      <div class="progress-wrap">
+        <div class="progress-bar"><i id="reader-progress"></i></div>
+        <span id="reader-progress-text">0%</span>
+      </div>
+      <div class="foot-actions">
+        <div class="group">
+          <button class="chip" id="btn-prev">‹ 上一页</button>
+          <button class="chip" id="btn-next">下一页 ›</button>
+        </div>
+        <div class="group">
+          <button class="chip" id="btn-font-minus">A−</button>
+          <button class="chip" id="btn-font-plus">A+</button>
+          <button class="chip" id="btn-line-height">1.9×</button>
+          <button class="chip" id="btn-theme">日间</button>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- 我的记忆（全屏层） -->
+  <section class="layer layer-memory" id="view-memory">
+    <header class="layer-top">
+      <button class="icon-btn back" id="btn-memory-back" aria-label="返回">‹</button>
+      <b>我的记忆</b>
+      <span class="layer-top-right" id="memory-count"></span>
+    </header>
+    <div class="memory-tools">
+      <input id="memory-search" type="search" placeholder="搜引用、想法、书名、标签">
+      <div class="memory-row">
+        <div class="seg" id="memory-scope">
+          <button data-scope="book" class="on">本书</button>
+          <button data-scope="all">全部</button>
+        </div>
+        <p class="muted" id="memory-book-hint"></p>
+      </div>
+      <div class="memory-actions">
+        <button class="btn small" id="btn-memory-view-list" aria-pressed="true">列表</button>
+        <button class="btn small" id="btn-memory-view-timeline" aria-pressed="false">时间线</button>
+        <button class="btn small" id="btn-memory-add">＋ 记一条</button>
+        <button class="btn small" id="btn-memory-organize">自动整理</button>
+        <button class="btn small" id="btn-memory-select">选择合并</button>
+      </div>
+      <div class="memory-merge-tools" id="memory-merge-tools" hidden>
+        <span id="memory-merge-count">已选 0 条</span>
+        <button class="btn small" id="btn-memory-merge" disabled>合并所选</button>
+        <button class="btn small" id="btn-memory-cancel-select">取消</button>
+      </div>
+      <p class="memory-hint" id="memory-organize-status">置顶最多 2 条重要记忆，AI 会优先参考；可排除不希望 AI 引用的记忆。其余记忆按当前问题相关度检索。</p>
+      <section class="memory-suggestions" id="memory-suggestions" aria-live="polite">
+        <div class="memory-suggestion-head"><b>相似记忆建议</b><button class="btn small" id="btn-memory-suggest-refresh" type="button">重新检查</button></div>
+        <p class="memory-suggestion-intro" id="memory-suggestion-intro">只分析本地记忆，建议由你确认，不会自动合并或删除。</p>
+        <div id="memory-suggestion-list"></div>
+      </section>
+    </div>
+    <div class="memory-list" id="memory-list"></div>
+    <div class="memory-timeline" id="memory-timeline" hidden></div>
+  </section>
+
+  <!-- 遮罩 -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- 选中文字菜单 -->
+  <div class="selection-menu" id="selection-menu">
+    <button data-act="translate">翻译</button>
+    <button data-act="lookup">查词</button>
+    <button data-act="ask">问 AI</button>
+    <button data-act="note">做批注</button>
+    <button data-act="star">收藏金句</button>
+  </div>
+
+  <!-- 导入面板（全屏） -->
+  <div class="sheet full" id="sheet-import">
+    <div class="sheet-head">
+      <h2>导入一本书</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="import-block">
+        <h3>粘贴文字 <span class="tag">最快</span></h3>
+        <p>整段粘进来，会自动按「第几章」切分成目录。</p>
+        <div class="field"><input id="paste-title" placeholder="书名（可留空）"></div>
+        <textarea id="paste-text" placeholder="把正文粘贴到这里…"></textarea>
+        <button class="btn primary block" id="btn-paste-create">建书</button>
+      </div>
+
+      <div class="import-block">
+        <h3>TXT 文件</h3>
+        <p>支持 UTF-8 / GBK 编码。</p>
+        <label class="btn block file-btn">选择 .txt 文件
+          <input type="file" id="file-txt" accept=".txt,text/plain">
+        </label>
+      </div>
+
+      <div class="import-block">
+        <h3>EPUB</h3>
+        <p>会解析出章节，做成目录。</p>
+        <label class="btn block file-btn">选择 .epub 文件
+          <input type="file" id="file-epub" accept=".epub,application/epub+zip">
+        </label>
+      </div>
+
+      <div class="import-block">
+        <h3>图片 OCR</h3>
+        <p>jpg / png，可多选。第一次用会下载中文识别模型（约 15MB），等一会儿。</p>
+        <label class="btn block file-btn">选择图片
+          <input type="file" id="file-image" accept="image/*" multiple>
+        </label>
+      </div>
+
+      <div class="import-status" id="import-status"></div>
+    </div>
+  </div>
+
+  <!-- OCR 校对 -->
+  <div class="sheet full" id="sheet-ocr">
+    <div class="sheet-head">
+      <h2>校对识别结果</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>书名</label>
+        <input id="ocr-title" placeholder="给这本书起个名字">
+      </div>
+      <div class="ocr-list" id="ocr-list"></div>
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn" data-close>取消</button>
+        <button class="btn primary" id="btn-ocr-confirm">确认建书</button>
+      </div>
+      <div class="status-line" id="ocr-status"></div>
+    </div>
+  </div>
+
+  <!-- 书籍菜单 -->
+  <div class="sheet" id="sheet-book-menu">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="book-menu-title">这本书</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body tight">
+      <div class="menu-list">
+        <button id="menu-read">继续阅读 <small id="menu-progress"></small></button>
+        <button id="menu-rename">改名 <small>修改书名</small></button>
+        <label class="menu-upload-cover">更换封面 <small>从相册选择图片</small>
+          <input type="file" id="file-book-cover" accept="image/*">
+        </label>
+        <button id="menu-remove-cover" class="danger" hidden>恢复默认封面 <small>移除自定义图片</small></button>
+        <button id="menu-journal">生成手帐 <small>金句 · 批注 · 贴纸</small></button>
+        <button id="menu-delete" class="danger">删除这本书 <small>批注和记忆一起删</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 改名（书） -->
+  <div class="sheet" id="sheet-rename">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>改名</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <label>书名</label>
+        <input id="rename-input" placeholder="书名">
+      </div>
+      <div class="btn-row">
+        <button class="btn" data-close>取消</button>
+        <button class="btn primary" id="btn-rename-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 写批注 -->
+  <div class="sheet" id="sheet-note">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>写批注</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="quote-box" id="note-quote"></div>
+      <div class="field">
+        <label>这条批注是</label>
+        <div class="seg" id="note-style">
+          <button data-style="thought" class="on">随手记</button>
+          <button data-style="review">赏析</button>
+          <button data-style="question">疑问</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>批注</label>
+        <textarea id="note-body" placeholder="这一段让你想到什么…"></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-note-ai">让 AI 写一条</button>
+        <button class="btn primary" id="btn-note-save">保存批注</button>
+      </div>
+      <div class="status-line" id="note-status"></div>
+    </div>
+  </div>
+
+  <!-- 批注列表 -->
+  <div class="sheet" id="sheet-notes">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>本书批注</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body" id="notes-list"></div>
+  </div>
+
+  <!-- 查词 -->
+  <div class="sheet look-sheet" id="sheet-lookup">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="lookup-title">查一下</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="look-term" id="lookup-term"></div>
+      <div class="look-status" id="lookup-status"></div>
+      <div class="look-result" id="lookup-result"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" id="btn-lookup-save">存为记忆</button>
+        <button class="btn primary" id="btn-lookup-ask">再问问 AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 背景音乐 -->
+  <div class="sheet" id="sheet-music">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>背景音乐</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <p class="muted" id="music-hint">挑一首安静的曲子。只有你点了播放才会响，不会自动播。</p>
+      <div class="music-list" id="music-list"></div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" id="btn-music-play">播放</button>
+        <label class="btn primary file-btn">加一首
+          <input type="file" id="file-music" accept="audio/*">
+        </label>
+      </div>
+      <div class="field" style="margin-top:14px">
+        <label>音量 <span id="music-volume-text">60%</span></label>
+        <input id="music-volume" type="range" min="0" max="100" value="60">
+      </div>
+      <div class="field" style="display:flex;align-items:center;justify-content:space-between">
+        <label style="margin:0">循环播放</label>
+        <button class="btn small" id="music-loop">循环开</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑记忆 -->
+  <div class="sheet" id="sheet-memory">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2 id="memory-edit-title">这条记忆</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="quote-box" id="memory-edit-quote"></div>
+      <div class="field" id="memory-edit-quote-field" hidden>
+        <label>记下的一句 / 一件事</label>
+        <textarea id="memory-edit-quote-input" placeholder="可以是书里的句子，也可以是你想记住的一件小事…"></textarea>
+      </div>
+      <div class="field" id="memory-edit-book-field" hidden>
+        <label>关联的书（可不选）</label>
+        <select id="memory-edit-book"></select>
+      </div>
+      <div class="field">
+        <label>想法</label>
+        <textarea id="memory-edit-thought" placeholder="当时想到了什么…"></textarea>
+      </div>
+      <div class="field">
+        <label>标签（用逗号分隔）</label>
+        <input id="memory-edit-tags" placeholder="例如：故乡, 灯">
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="btn-memory-delete">删除</button>
+        <button class="btn primary" id="btn-memory-save">保存</button>
+      </div>
+      <div class="status-line" id="memory-edit-status"></div>
+    </div>
+  </div>
+
+  <!-- AI 陪读 -->
+  <div class="sheet ai-sheet" id="sheet-ai">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head">
+      <h2>AI 陪读</h2>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="icon-btn" id="btn-ai-clear" style="font-size:12px;color:var(--ink-3)">清空</button>
+        <button class="close" data-close>×</button>
+      </div>
+    </div>
+    <div class="ai-log" id="ai-log"></div>
+    <div class="ai-input">
+      <textarea id="ai-text" rows="1" placeholder="和陪读搭子聊聊这一页…"></textarea>
+      <button class="btn primary" id="ai-send">发送</button>
+    </div>
+  </div>
+
+  <!-- 设置（全屏） -->
+  <div class="sheet full" id="sheet-settings">
+    <div class="sheet-head">
+      <h2>设置</h2>
+      <button class="close" data-close>×</button>
+    </div>
+    <div class="sheet-body">
+      <div class="import-block">
+        <h3>AI 接口 <span class="tag">OpenAI 兼容</span></h3>
+        <p>请求会直接发到你的 Base URL，key 只存在这台设备的浏览器里。</p>
+        <div class="field">
+          <label>API Key</label>
+          <input id="set-key" type="password" placeholder="sk-…" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Base URL</label>
+          <input id="set-base" placeholder="https://api.openai.com/v1" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>模型名</label>
+          <input id="set-model" placeholder="gpt-4o-mini" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>AI 人设</label>
+          <textarea id="set-persona" style="height:92px"></textarea>
+        </div>
+        <div class="field">
+          <label for="set-ai-history-limit">陪读上下文：历史消息条数</label>
+          <input id="set-ai-history-limit" type="number" min="2" max="100" step="1" inputmode="numeric" value="50">
+          <small>默认 50 条（约 25 轮问答）；可设置 2–100 条。条数越多，越能接住长对话，但请求会更长、消耗更多 token。</small>
+        </div>
+      </div>
+
+      <div class="import-block">
+        <h3>图片识别（视觉模型）</h3>
+        <p>留空就用本地 tesseract.js 识别。填了就用这里的接口。</p>
+        <div class="field">
+          <label>视觉 API Key</label>
+          <input id="set-vkey" type="password" placeholder="留空则用本地识别" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>视觉 Base URL</label>
+          <input id="set-vbase" placeholder="https://api.openai.com/v1" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>视觉模型名</label>
+          <input id="set-vmodel" placeholder="gpt-4o-mini" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="import-block">
+        <h3>阅读外观</h3>
+        <div class="field">
+          <label>字号</label>
+          <div class="seg" id="seg-font">
+            <button data-font="0.9">小</button>
+            <button data-font="1">标准</button>
+            <button data-font="1.15">大</button>
+            <button data-font="1.3">特大</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>主题</label>
+          <div class="seg" id="seg-theme">
+            <button data-theme="day">日间</button>
+            <button data-theme="night">夜间</button>
+            <button data-theme="paper">纸黄</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="import-block reader-personalization" id="reader-personalization">
+        <h3>本书专属排版</h3>
+        <p>这些设置只影响当前这本书，会自动保存；换一本书不会互相干扰。</p>
+        <div class="field">
+          <label for="reader-font-family">字体</label>
+          <select id="reader-font-family" class="reader-select">
+            <option value="serif">宋体 / 衬线</option>
+            <option value="sans">黑体 / 无衬线</option>
+            <option value="kai">楷体</option>
+          </select>
+        </div>
+        <div class="field"><label>正文对齐</label><div class="seg" id="reader-align"><button data-align="justify">两端对齐</button><button data-align="left">左对齐</button></div></div>
+        <div class="field"><label>页面边距</label><div class="seg" id="reader-margin"><button data-margin="narrow">窄</button><button data-margin="normal">标准</button><button data-margin="wide">宽</button></div></div>
+        <div class="field"><label>字间距</label><div class="seg" id="reader-letter-spacing"><button data-spacing="tight">紧凑</button><button data-spacing="normal">标准</button><button data-spacing="loose">宽松</button></div></div>
+      </div>
+
+      <div class="import-block">
+        <h3>背景</h3>
+        <p id="bg-name">还没有自定义背景，用的是主题底色。换一张图，只用在首页和阅读页。</p>
+        <label class="btn block file-btn">选择背景图片
+          <input type="file" id="file-bg" accept="image/*">
+        </label>
+        <div class="field" style="margin-top:12px">
+          <label>透明度 <span id="bg-opacity-text">40%</span></label>
+          <input id="set-bg-opacity" type="range" min="0" max="100" value="40">
+        </div>
+        <button class="btn small ghost" id="btn-bg-remove">清除背景</button>
+      </div>
+
+      <div class="import-block">
+        <h3>背景音乐</h3>
+        <p id="bgm-name">还没有上传音乐。音乐只存在本机，不会自动播放。</p>
+        <label class="btn block file-btn">上传音频（mp3 / m4a / wav）
+          <input type="file" id="file-bgm" accept="audio/*">
+        </label>
+        <button class="btn block" id="btn-open-music" style="margin-top:10px">打开曲库 · 选择播放</button>
+        <div class="field" style="margin-top:12px">
+          <label>音量 <span id="volume-text">60%</span></label>
+          <input id="set-volume" type="range" min="0" max="100" value="60">
+        </div>
+        <div class="field" style="display:flex;align-items:center;justify-content:space-between">
+          <label style="margin:0">循环播放</label>
+          <button class="btn small" id="btn-loop">循环开</button>
+        </div>
+        <button class="btn small ghost" id="btn-bgm-remove">清除音乐</button>
+      </div>
+
+      <div class="import-block">
+        <h3>数据</h3>
+        <p>所有书、批注、记忆都在浏览器的 IndexedDB 里。换设备不会同步。</p>
+        <button class="btn block" id="btn-export-backup">导出备份（JSON，不含 API Key）</button>
+        <label class="btn block file-btn" style="margin-top:10px">从备份恢复（JSON）
+          <input type="file" id="file-import-backup" accept=".json,application/json">
+        </label>
+        <p class="data-warning">恢复会替换这台设备当前的书籍、批注、记忆、聊天、阅读记录和本地资源。恢复前会自动下载一份当前数据备份；API Key 保留本机现有配置，不从备份导入。</p>
+        <button class="btn block danger-btn" id="btn-clear-data" style="margin-top:10px">清空所有数据</button>
+        <div class="status-line" id="settings-status"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 目录抽屉 -->
+  <div class="drawer" id="drawer-toc">
+    <div class="drawer-head">
+      <h2>目录</h2>
+      <p id="toc-sub"></p>
+    </div>
+    <div class="toc-list" id="toc-list"></div>
+  </div>
+
+  <!-- 确认弹窗 -->
+  <div class="modal" id="modal-confirm" hidden>
+    <div class="modal-card">
+      <p id="confirm-text"></p>
+      <div class="btn-row">
+        <button class="btn" id="confirm-cancel">取消</button>
+        <button class="btn primary" id="confirm-ok">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/store.js?v=13"></script>
+  <script src="js/library.js?v=13"></script>
+  <script src="js/ai.js?v=13"></script>
+  <script src="js/audio.js?v=13"></script>
+  <script src="js/reader.js?v=13"></script>
+  <script src="js/journal.js?v=13"></script>
+  <script src="js/home.js?v=13"></script>
+  <script src="js/profile.js?v=13"></script>
+  <script src="js/app.js?v=13"></script>
+</body>
+</html>
